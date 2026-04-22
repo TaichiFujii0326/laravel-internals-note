@@ -127,17 +127,27 @@ make($abstract)
 
 ### インスタンス化（build）
 
-リフレクションを使ってコンストラクタの引数を調べ、再帰的に解決する。
+**リフレクションでコンストラクタの引数を調べ、必要なインスタンスを再帰的に取得する。**
+
+```
+Kernel のコンストラクタを調べる
+  → Application と Router が必要とわかる
+    → Application のコンストラクタを調べる（再帰）
+      → 必要なものを取得・インスタンス化
+    → Router のコンストラクタを調べる（再帰）
+      → 必要なものを取得・インスタンス化
+  → 全部揃ったら Kernel をインスタンス化
+```
 
 ```php
 $reflector = new ReflectionClass($concrete);
-$dependencies = $constructor->getParameters(); // 引数一覧を取得
+$dependencies = $constructor->getParameters(); // コンストラクタの引数一覧を取得
 
 // 引数を再帰的に解決
 $instances = $this->resolveDependencies($dependencies);
   → resolveClass() → make() ← 再帰
 
-// 全部揃ったらインスタンス化
+// 全部揃ったらインスタンス化（newと同じだが引数を配列で渡せる）
 $reflector->newInstanceArgs($instances);
 ```
 
